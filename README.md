@@ -96,3 +96,37 @@ Checks:
 npm run lint
 npm run build
 ```
+
+## Pre-commit checks
+
+[pre-commit](https://pre-commit.com) runs these before every commit, and any failure blocks it:
+
+| Check | Backend | Frontend |
+|---|---|---|
+| Unit tests | pytest | None yet |
+| Dependency scan | pip-audit | npm audit |
+| Lint and format | Ruff | ESLint |
+
+The hooks are defined in `.pre-commit-config.yaml`. Git does not install hooks when cloning, so
+install them once, after `uv sync` and `npm install`:
+
+```bash
+cd backend
+uv run pre-commit install
+```
+
+To verify that the hook is active, make an empty commit and check that the six results are
+printed, then remove that commit:
+
+```bash
+git commit --allow-empty -m "test hook"
+git reset --soft HEAD~1
+```
+
+To run the checks without committing, from `backend/`:
+
+```bash
+uv run pre-commit run --all-files
+```
+
+The dependency scans need a network connection.

@@ -1,0 +1,48 @@
+# Runs before every commit. Setup and verification are described in README.md.
+# Hooks use the project's own locked tools, and always run so that no commit skips a check.
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: backend-lint
+        name: backend lint (ruff)
+        entry: uv run --locked --directory backend ruff check .
+        language: system
+        always_run: true
+        pass_filenames: false
+
+      - id: backend-format
+        name: backend format (ruff)
+        entry: uv run --locked --directory backend ruff format --check .
+        language: system
+        always_run: true
+        pass_filenames: false
+
+      - id: backend-tests
+        name: backend unit tests (pytest)
+        entry: uv run --locked --directory backend pytest -q
+        language: system
+        always_run: true
+        pass_filenames: false
+
+      - id: backend-audit
+        name: backend dependency scan (pip-audit)
+        entry: uv run --locked --directory backend pip-audit --skip-editable
+        language: system
+        always_run: true
+        pass_filenames: false
+
+      - id: frontend-lint
+        name: frontend lint (eslint)
+        entry: npm --prefix frontend run lint
+        language: system
+        always_run: true
+        pass_filenames: false
+
+      - id: frontend-audit
+        name: frontend dependency scan (npm audit)
+        entry: npm --prefix frontend audit
+        language: system
+        always_run: true
+        pass_filenames: false
