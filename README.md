@@ -22,7 +22,7 @@ quality-inspection/
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 if needed)
-- Node.js 20.9+ and npm
+- Node.js 22.18+ or 24+, and npm
 - Docker with Docker Compose
 
 ## Database
@@ -151,6 +151,7 @@ Form controls come from [shadcn/ui](https://ui.shadcn.com), which copies its com
 Checks:
 
 ```bash
+npm test                         # unit tests, no backend needed
 npm run lint
 npm run build
 ```
@@ -161,7 +162,7 @@ npm run build
 
 | Check | Backend | Frontend |
 |---|---|---|
-| Unit tests | pytest | None yet |
+| Unit tests | pytest | Vitest |
 | Dependency scan | pip-audit | npm audit |
 | Lint and format | Ruff | ESLint |
 
@@ -173,7 +174,7 @@ cd backend
 uv run pre-commit install
 ```
 
-To verify that the hook is active, make an empty commit and check that the six results are
+To verify that the hook is active, make an empty commit and check that the seven results are
 printed. The second command removes that commit, and must only run if the first succeeded:
 
 ```bash

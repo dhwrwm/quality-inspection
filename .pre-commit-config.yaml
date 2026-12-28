@@ -40,6 +40,13 @@ repos:
         always_run: true
         pass_filenames: false
 
+      - id: frontend-tests
+        name: frontend unit tests (vitest)
+        entry: npm --prefix frontend test
+        language: system
+        always_run: true
+        pass_filenames: false
+
       - id: frontend-audit
         name: frontend dependency scan (npm audit)
         entry: npm --prefix frontend audit
