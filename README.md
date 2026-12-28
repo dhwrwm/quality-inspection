@@ -116,11 +116,10 @@ uv run pre-commit install
 ```
 
 To verify that the hook is active, make an empty commit and check that the six results are
-printed, then remove that commit:
+printed. The second command removes that commit, and must only run if the first succeeded:
 
 ```bash
-git commit --allow-empty -m "test hook"
-git reset --soft HEAD~1
+git commit --allow-empty -m "test hook" && git reset --soft HEAD~1
 ```
 
 To run the checks without committing, from `backend/`:

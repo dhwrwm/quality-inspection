@@ -15,6 +15,7 @@ from app.db.session import create_engine
 from app.main import app as main_app
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 @pytest.fixture
@@ -56,6 +57,11 @@ async def recreate_database(server_url: URL, name: str) -> None:
 def test_database_url() -> URL:
     """A new, fully migrated database, so that tests never touch development data."""
     settings = Settings()
+    # The database is dropped first, and on a shared server it could belong to someone else.
+    if settings.postgres_host not in LOCAL_HOSTS:
+        pytest.fail(
+            f"Refusing to recreate a test database on {settings.postgres_host!r}: not local"
+        )
     # Always suffixed: the configured database itself can never be dropped.
     name = f"{settings.postgres_db}_test"
     asyncio.run(recreate_database(settings.database_url, name))
