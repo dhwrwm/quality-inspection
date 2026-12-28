@@ -1,9 +1,11 @@
 // @vitest-environment node
+import { revalidatePath } from "next/cache";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import { analysePhoto, submitInspection } from "./actions";
 import type { Decision } from "./types";
 
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/users/current-user", () => ({
   getUserSelection: async () => ({ currentUser: { id: "engineer-1" } }),
 }));
@@ -12,6 +14,7 @@ const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   fetchMock.mockReset();
+  vi.mocked(revalidatePath).mockReset();
   vi.stubGlobal("fetch", fetchMock);
   // Failures are logged on the server, which would only clutter the test output.
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -31,9 +34,10 @@ function photoForm() {
 }
 
 test("submits the decision as the current user", async () => {
-  fetchMock.mockResolvedValue(Response.json({}, { status: 201 }));
+  fetchMock.mockResolvedValue(Response.json({ id: "inspection-1" }, { status: 201 }));
 
-  expect(await submitInspection(decision)).toEqual({ ok: true, data: { alreadySaved: false } });
+  expect(await submitInspection(decision)).toEqual({ ok: true, data: { inspectionId: "inspection-1" } });
+  expect(revalidatePath).toHaveBeenCalledWith("/inspections");
 
   const [url, init] = fetchMock.mock.calls[0];
   expect(url).toMatch(/\/inspections$/);
@@ -50,7 +54,8 @@ test("submits the decision as the current user", async () => {
 test("treats a conflict as an inspection that was already saved", async () => {
   fetchMock.mockResolvedValue(Response.json({ detail: "Conflict" }, { status: 409 }));
 
-  expect(await submitInspection(decision)).toEqual({ ok: true, data: { alreadySaved: true } });
+  expect(await submitInspection(decision)).toEqual({ ok: true, data: { inspectionId: null } });
+  expect(revalidatePath).toHaveBeenCalledWith("/inspections");
 });
 
 test("returns the API's explanation when it refuses a submission", async () => {

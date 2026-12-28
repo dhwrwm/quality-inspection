@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -11,6 +11,8 @@ const ROLE_LABELS = { QUALITY_ENGINEER: "Engineer", PRODUCTION_SUPERVISOR: "Supe
 
 export function UserSwitcher({ users, currentUser }: { users: User[]; currentUser: User }) {
   const [isPending, startTransition] = useTransition();
+  // Shows the choice at once. The buttons are not disabled meanwhile, as that would drop focus.
+  const [shownId, setShownId] = useOptimistic(currentUser.id);
   const engineersFirst = users.toSorted((a, b) => b.role.localeCompare(a.role));
 
   return (
@@ -20,11 +22,15 @@ export function UserSwitcher({ users, currentUser }: { users: User[]; currentUse
         aria-label="Demo role"
         className="rounded-lg border border-gray-600 p-1"
         spacing={1}
-        disabled={isPending}
-        value={[currentUser.id]}
+        aria-busy={isPending}
+        value={[shownId]}
         onValueChange={([userId]) => {
           // Pressing the selected role again would clear it, which means nothing here.
-          if (userId) startTransition(() => switchUser(userId));
+          if (!userId) return;
+          startTransition(async () => {
+            setShownId(userId);
+            await switchUser(userId);
+          });
         }}
       >
         {engineersFirst.map((user) => (

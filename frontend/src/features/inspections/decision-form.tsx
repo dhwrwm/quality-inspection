@@ -19,8 +19,8 @@ function submitLabel(selected: DefectType | null, predicted: DefectType | undefi
 type Props = {
   analysis: Analysis;
   batchId: string;
-  /** Called with null when an earlier attempt was already saved, perhaps with another choice. */
-  onSaved: (defectType: DefectType | null) => void;
+  /** `inspectionId` is null when an earlier attempt was saved, perhaps with another choice. */
+  onSaved: (inspectionId: string | null, defectType: DefectType) => void;
   onChooseAnother: () => void;
 };
 
@@ -40,7 +40,7 @@ export function DecisionForm({ analysis, batchId, onSaved, onChooseAnother }: Pr
       // The action itself is rejected when the connection drops.
       const result = await submitInspection(decision).catch(() => null);
       if (result?.ok) {
-        onSaved(result.data.alreadySaved ? null : selected);
+        onSaved(result.data.inspectionId, selected);
       } else {
         setError(
           result?.message ??

@@ -13,7 +13,7 @@ const DENT: Prediction = { defectType: "Dent", confidence: 0.83 };
 
 beforeEach(() => {
   vi.mocked(submitInspection).mockReset();
-  vi.mocked(submitInspection).mockResolvedValue({ ok: true, data: { alreadySaved: false } });
+  vi.mocked(submitInspection).mockResolvedValue({ ok: true, data: { inspectionId: "inspection-1" } });
   vi.mocked(analysePhoto).mockReset();
   // jsdom does not implement these.
   URL.createObjectURL = () => "blob:photo";
@@ -51,6 +51,8 @@ test("accepts the AI's prediction, which is preselected", async () => {
   click("Accept and submit");
 
   await screen.findByText("Inspection saved");
+  const link = screen.getByRole("link", { name: "View this inspection" });
+  expect(link.getAttribute("href")).toBe("/inspections/inspection-1");
   expect(submitInspection).toHaveBeenCalledExactlyOnceWith({
     analysisId: "analysis-1",
     batchId: "BATCH-001",
@@ -123,7 +125,7 @@ test("cannot be abandoned while it is being saved", async () => {
   let finishSaving = () => {};
   vi.mocked(submitInspection).mockReturnValue(
     new Promise((resolve) => {
-      finishSaving = () => resolve({ ok: true, data: { alreadySaved: false } });
+      finishSaving = () => resolve({ ok: true, data: { inspectionId: "inspection-1" } });
     }),
   );
   render(<NewInspection batches={BATCHES} />);
@@ -146,7 +148,7 @@ test("can be retried after a lost answer, without claiming what was saved", asyn
   // The error can appear just before the form is enabled again.
   await screen.findByRole("button", { name: "Accept and submit" });
 
-  vi.mocked(submitInspection).mockResolvedValue({ ok: true, data: { alreadySaved: true } });
+  vi.mocked(submitInspection).mockResolvedValue({ ok: true, data: { inspectionId: null } });
   choose(/Scratch/);
   click("Submit override");
 

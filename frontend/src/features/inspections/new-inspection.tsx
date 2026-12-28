@@ -14,13 +14,15 @@ import { UploadForm } from "./upload-form";
 
 type Upload = { photoUrl: string; batch: Batch; analysis: Analysis | null };
 
+type Saved = { inspectionId: string | null; defectType: DefectType };
+
 /** Upload a photo, see the AI's prediction, then accept or override it. */
 export function NewInspection({ batches }: { batches: Batch[] }) {
   // Kept here so that it survives "Log another inspection": engineers work through one batch.
   const [batchId, setBatchId] = useState<string | null>(batches[0]?.id ?? null);
   const [upload, setUpload] = useState<Upload | null>(null);
   const [isReviewing, setIsReviewing] = useState(false);
-  const [saved, setSaved] = useState<{ defectType: DefectType | null } | null>(null);
+  const [saved, setSaved] = useState<Saved | null>(null);
 
   // Next.js keeps this page's state when the user leaves it. That suits an unfinished review, but
   // an old confirmation must not be there when they come back for the next unit.
@@ -38,9 +40,9 @@ export function NewInspection({ batches }: { batches: Batch[] }) {
     return (
       <div role="status" className="mx-auto flex max-w-3xl flex-col gap-4 rounded-lg border bg-card p-6">
         <h1 className="text-xl font-bold">
-          {saved.defectType ? "Inspection saved" : "This inspection was already saved"}
+          {saved.inspectionId ? "Inspection saved" : "This inspection was already saved"}
         </h1>
-        {saved.defectType ? (
+        {saved.inspectionId ? (
           <p>
             The unit was recorded as <strong>{saved.defectType}</strong>.
           </p>
@@ -49,8 +51,11 @@ export function NewInspection({ batches }: { batches: Batch[] }) {
         )}
         <div className="flex flex-wrap gap-3">
           <Button onClick={() => setSaved(null)}>Log another inspection</Button>
-          <Link href="/inspections" className={buttonVariants({ variant: "outline" })}>
-            View inspections
+          <Link
+            href={saved.inspectionId ? `/inspections/${saved.inspectionId}` : "/inspections"}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {saved.inspectionId ? "View this inspection" : "View inspections"}
           </Link>
         </div>
       </div>
@@ -104,9 +109,9 @@ export function NewInspection({ batches }: { batches: Batch[] }) {
                 <DecisionForm
                   analysis={analysis}
                   batchId={upload.batch.id}
-                  onSaved={(defectType) => {
+                  onSaved={(inspectionId, defectType) => {
                     startOver();
-                    setSaved({ defectType });
+                    setSaved({ inspectionId, defectType });
                   }}
                   onChooseAnother={startOver}
                 />

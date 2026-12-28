@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { getUserSelection } from "@/features/users/current-user";
 import { ApiError, postForm, postJson } from "@/lib/api";
 
@@ -31,26 +33,37 @@ export async function analysePhoto(formData: FormData): Promise<ActionResult<Ana
   });
 }
 
+/** Returns the new inspection's ID, or null when an earlier attempt was already saved. */
 export async function submitInspection(
   decision: Decision,
-): Promise<ActionResult<{ alreadySaved: boolean }>> {
+): Promise<ActionResult<{ inspectionId: string | null }>> {
   return withMessage(async () => {
     const { currentUser } = await getUserSelection();
     try {
-      await postJson("/inspections", currentUser.id, {
+      const { id } = await postJson<{ id: string }>("/inspections", currentUser.id, {
         ai_analysis_id: decision.analysisId,
         batch_id: decision.batchId,
         final_defect_type: decision.defectType,
         comments: decision.comments.trim() || null,
       });
-      return { alreadySaved: false };
+      refreshLists();
+      return { inspectionId: id };
     } catch (error) {
       // An earlier attempt was saved, but its answer never arrived. The API also returns 409 for a
       // pending analysis, but those never reach the form.
-      if (error instanceof ApiError && error.status === 409) return { alreadySaved: true };
+      if (error instanceof ApiError && error.status === 409) {
+        refreshLists();
+        return { inspectionId: null };
+      }
       throw error;
     }
   });
+}
+
+/** Make the browser drop the pages it remembers, or its Back button would show an old list. */
+function refreshLists() {
+  revalidatePath("/inspections");
+  revalidatePath("/dashboard");
 }
 
 /** Return the API's explanation, because errors thrown here reach the browser without one. */

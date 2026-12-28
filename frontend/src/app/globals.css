@@ -27,6 +27,10 @@
   --color-info-track: var(--color-blue-200);
   --color-warning: var(--color-amber-100);
   --color-warning-foreground: var(--color-amber-900);
+  --color-accepted: var(--color-green-100);
+  --color-accepted-foreground: var(--color-green-900);
+  --color-overridden: var(--color-orange-100);
+  --color-overridden-foreground: var(--color-orange-900);
   --color-border: var(--color-gray-200);
   --color-input: var(--color-gray-500);
   --color-ring: var(--color-blue-700);

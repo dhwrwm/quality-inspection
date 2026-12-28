@@ -1,7 +1,7 @@
-import type { Prediction } from "./types";
+import { confidenceLabel, type Prediction } from "./types";
 
 export function PredictionSummary({ defectType, confidence }: Prediction) {
-  const percentage = confidence === null ? null : `${Math.round(confidence * 100)}%`;
+  const percentage = confidenceLabel(confidence);
   return (
     <div role="status" className="flex flex-col gap-2 rounded-md bg-info p-4">
       <div className="text-sm text-gray-700">AI prediction</div>

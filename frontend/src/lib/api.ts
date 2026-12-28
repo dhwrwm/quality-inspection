@@ -1,7 +1,7 @@
 import "server-only";
 
 // Read when a request is made, so the same build can run in any environment.
-const apiUrl = () => process.env.API_URL ?? "http://127.0.0.1:8000";
+export const apiUrl = () => process.env.API_URL ?? "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
   constructor(
