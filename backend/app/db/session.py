@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator
 
 from fastapi import Request
+from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -9,7 +10,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 
-def create_engine(database_url: str) -> AsyncEngine:
+def create_engine(database_url: URL) -> AsyncEngine:
     """Create the engine, which owns the connection pool. Call once per process."""
     # pool_pre_ping replaces connections that went stale, e.g. after a database restart.
     return create_async_engine(database_url, pool_pre_ping=True)

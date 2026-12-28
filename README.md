@@ -28,7 +28,7 @@ quality-inspection/
 From the repository root:
 
 ```bash
-cp .env.example .env
+cp .env.example .env    # then set POSTGRES_PASSWORD
 docker compose up -d --wait db
 ```
 
@@ -40,17 +40,17 @@ Data persists in a Docker volume; `docker compose down` stops the database and k
 ```bash
 cd backend
 uv sync
-cp .env.example .env
 uv run uvicorn app.main:app --reload
 ```
 
 The API runs at http://localhost:8000.
 
 - `GET /health`: the process is running. Does not depend on PostgreSQL.
-- `GET /ready`: the API can reach PostgreSQL. Returns 503 when it cannot.
+- `GET /health/ready`: the API can reach PostgreSQL. Returns 503 when it cannot.
 
-`DATABASE_URL` is required, either as an environment variable or in `backend/.env`. It must
-match the PostgreSQL settings in the root `.env`, which Docker Compose reads.
+The backend and Docker Compose share the `POSTGRES_*` settings in the root `.env`. The backend
+requires all of them except `POSTGRES_SSL_MODE`; environment variables take precedence over the
+file. Set `POSTGRES_SSL_MODE` for a hosted database, to refuse unencrypted connections.
 
 `uv sync` installs the exact versions in `uv.lock`, including the dev tools. Use `uv add <package>`
 to add a dependency, and commit `uv.lock` along with `pyproject.toml`.

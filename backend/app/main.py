@@ -19,7 +19,7 @@ READINESS_TIMEOUT_SECONDS = 3
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings()
-    engine = create_engine(str(settings.database_url))
+    engine = create_engine(settings.database_url)
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
     try:
@@ -37,7 +37,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/ready")
+@app.get("/health/ready")
 async def ready(engine: Annotated[AsyncEngine, Depends(get_engine)]) -> dict[str, str]:
     """Readiness: the API can reach PostgreSQL."""
     try:

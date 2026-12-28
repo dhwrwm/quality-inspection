@@ -1,13 +1,14 @@
-from collections.abc import Iterator
 from typing import Annotated
 from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import Depends, FastAPI
-from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db.session import get_session
+
+pytestmark = pytest.mark.anyio
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -54,44 +55,41 @@ def app() -> FastAPI:
     return app
 
 
-@pytest.fixture
-def client(app: FastAPI) -> Iterator[TestClient]:
-    with TestClient(app, raise_server_exceptions=False) as client:
-        yield client
-
-
-def test_each_request_gets_its_own_session(
-    client: TestClient, sessions: list[TrackingSession]
+async def test_each_request_gets_its_own_session(
+    client: AsyncClient, sessions: list[TrackingSession]
 ) -> None:
-    client.get("/ok")
-    client.get("/ok")
+    await client.get("/ok")
+    await client.get("/ok")
 
     assert len(sessions) == 2
     assert sessions[0] is not sessions[1]
 
 
-def test_session_is_closed_without_commit_after_request(
-    client: TestClient, sessions: list[TrackingSession]
+async def test_session_is_closed_without_commit_after_request(
+    client: AsyncClient, sessions: list[TrackingSession]
 ) -> None:
-    response = client.get("/ok")
+    response = await client.get("/ok")
 
     assert response.json() == {"open_during_request": True}
     assert [session.events for session in sessions] == [["close"]]
 
 
-def test_session_is_closed_without_commit_when_handler_fails(
-    client: TestClient, sessions: list[TrackingSession]
+async def test_session_is_closed_without_commit_when_handler_fails(
+    app: FastAPI, sessions: list[TrackingSession]
 ) -> None:
-    response = client.get("/error")
+    # Return the 500 response, as a server would, instead of raising into the test.
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/error")
 
     assert response.status_code == 500
     assert [session.events for session in sessions] == [["close"]]
 
 
-def test_session_dependency_can_be_overridden(
-    app: FastAPI, client: TestClient, sessions: list[TrackingSession]
+async def test_session_dependency_can_be_overridden(
+    app: FastAPI, client: AsyncClient, sessions: list[TrackingSession]
 ) -> None:
     app.dependency_overrides[get_session] = lambda: AsyncMock(spec=AsyncSession, events=[])
 
-    assert client.get("/ok").status_code == 200
+    assert (await client.get("/ok")).status_code == 200
     assert sessions == []
