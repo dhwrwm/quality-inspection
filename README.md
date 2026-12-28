@@ -55,8 +55,9 @@ Data persists in a Docker volume; `docker compose down` stops the database and k
 ```bash
 cd backend
 uv sync
-uv run alembic upgrade head    # create or update the tables
-uv run python -m app.seed       # add demo data, safe to repeat
+uv run alembic upgrade head       # create or update the tables
+uv run python -m app.seed         # add the demo users and batches, safe to repeat
+uv run python -m app.demo_data    # optional: add example inspections, safe to repeat
 uv run uvicorn app.main:app --reload
 ```
 
@@ -99,6 +100,11 @@ to add a dependency, and commit `uv.lock` along with `pyproject.toml`.
 The seed script (`backend/app/seed.py`) adds one demo user per role (a Quality Engineer and a
 Production Supervisor) and two batches, `BATCH-001` and `BATCH-002`. Run it after the migrations.
 It skips rows that already exist, so repeating it creates no duplicates and keeps your changes.
+
+The optional `app.demo_data` script also adds 16 example inspections, so the list and dashboard are
+not empty. Their photos are realistic computer-generated pictures. The predictions are made up, and
+shown with the provider "demo". In a new database, `BATCH-002` matches the assignment's worked
+example.
 
 After changing a model, generate a migration, review it, then apply it with `upgrade head`. New
 models must also be imported in `app/db/models.py`.
