@@ -86,7 +86,8 @@ server state.
 - Never commit secrets.
 - Use environment-based configuration.
 - Validate all external input.
-- Never trust client-supplied roles or inspector identities.
+- Never trust client-supplied roles or inspector identities. Exception: the `X-User-Id` header
+  selects a demo user in place of real authentication. The role always comes from the database.
 - Validate AI provider output before using it.
 
 ## Code quality

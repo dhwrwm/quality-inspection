@@ -2,7 +2,8 @@
 
 AI-assisted manufacturing quality inspection application.
 
-The repository currently contains the project bootstrap and database setup only.
+Under construction: the data model and inspection submission exist. The AI analysis, inspection
+list, dashboard and frontend do not yet.
 
 ## Structure
 
@@ -51,6 +52,17 @@ The API runs at http://localhost:8000.
 
 - `GET /health`: the process is running. Does not depend on PostgreSQL.
 - `GET /health/ready`: the API can reach PostgreSQL. Returns 503 when it cannot.
+- `POST /inspections`: records an engineer's decision on an AI analysis. Quality Engineers only.
+
+Interactive documentation is at http://localhost:8000/docs.
+
+The `X-User-Id` header selects the acting demo user, and the API looks up that user's role in the
+database. This is deliberately not real authentication: anyone can send another user's ID.
+
+| Demo user | `X-User-Id` |
+|---|---|
+| Quality Engineer | `00000000-0000-4000-8000-000000000001` |
+| Production Supervisor | `00000000-0000-4000-8000-000000000002` |
 
 The backend and Docker Compose share the `POSTGRES_*` settings in the root `.env`. The backend
 requires all of them except `POSTGRES_SSL_MODE`; environment variables take precedence over the

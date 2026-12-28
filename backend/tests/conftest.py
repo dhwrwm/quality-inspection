@@ -11,8 +11,10 @@ from sqlalchemy import URL, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.db.models import Base
 from app.db.session import create_engine
 from app.main import app as main_app
+from app.seed import seed
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
@@ -81,3 +83,22 @@ async def db_session(test_database_url: URL) -> AsyncIterator[AsyncSession]:
             yield session
     finally:
         await engine.dispose()
+
+
+@pytest.fixture
+async def api_client(
+    test_database_url: URL, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[AsyncClient]:
+    """The real application on the seeded test database. Its commits are real, so clean up."""
+    monkeypatch.setenv("POSTGRES_DB", test_database_url.database)
+    async with (
+        main_app.router.lifespan_context(main_app),
+        AsyncClient(transport=ASGITransport(app=main_app), base_url="http://test") as client,
+    ):
+        try:
+            async with main_app.state.session_factory.begin() as session:
+                await seed(session)
+            yield client
+        finally:
+            async with main_app.state.engine.begin() as connection:
+                await connection.execute(text(f"TRUNCATE {', '.join(Base.metadata.tables)}"))
