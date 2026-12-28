@@ -1,10 +1,20 @@
+import asyncio
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import URL, text
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings
+from app.db.session import create_engine
 from app.main import app as main_app
+
+ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 
 @pytest.fixture
@@ -27,3 +37,41 @@ async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
         AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
     ):
         yield client
+
+
+async def recreate_database(server_url: URL, name: str) -> None:
+    engine = create_engine(server_url)
+    try:
+        async with engine.connect() as connection:
+            # CREATE and DROP DATABASE cannot run inside a transaction.
+            await connection.execution_options(isolation_level="AUTOCOMMIT")
+            quoted_name = engine.dialect.identifier_preparer.quote(name)
+            await connection.execute(text(f"DROP DATABASE IF EXISTS {quoted_name} WITH (FORCE)"))
+            await connection.execute(text(f"CREATE DATABASE {quoted_name}"))
+    finally:
+        await engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def test_database_url() -> URL:
+    """A new, fully migrated database, so that tests never touch development data."""
+    settings = Settings()
+    # Always suffixed: the configured database itself can never be dropped.
+    name = f"{settings.postgres_db}_test"
+    asyncio.run(recreate_database(settings.database_url, name))
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        # Alembic's env.py reads the application settings.
+        monkeypatch.setenv("POSTGRES_DB", name)
+        command.upgrade(Config(ALEMBIC_INI), "head")
+    return settings.database_url.set(database=name)
+
+
+@pytest.fixture
+async def db_session(test_database_url: URL) -> AsyncIterator[AsyncSession]:
+    """A session whose work is rolled back, so tests cannot affect each other."""
+    engine = create_engine(test_database_url)
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            yield session
+    finally:
+        await engine.dispose()
