@@ -54,11 +54,12 @@ and Ruff. Dependencies are managed with uv.
 
 ## Frontend conventions
 
-Stack: Next.js App Router, React, TypeScript in strict mode and Tailwind CSS.
+Stack: Next.js App Router, React, TypeScript in strict mode, Tailwind CSS and shadcn/ui.
 
 - Read `frontend/AGENTS.md` before writing frontend code. It covers the installed Next.js version.
 - Keep components focused, and reusable where appropriate.
 - Load data in server components. Use client components only where the user interacts.
+- Use the design tokens in `globals.css` for colours, and shadcn components for form controls.
 - Avoid unnecessary global state.
 - Keep API communication separate from presentation components.
 

@@ -1,30 +1,42 @@
+"use client";
+
+import { useTransition } from "react";
+
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
 import { switchUser } from "./actions";
-import { isEngineer, type User } from "./current-user";
+import type { User } from "./current-user";
+
+const ROLE_LABELS = { QUALITY_ENGINEER: "Engineer", PRODUCTION_SUPERVISOR: "Supervisor" };
 
 export function UserSwitcher({ users, currentUser }: { users: User[]; currentUser: User }) {
-  const engineersFirst = users.toSorted((a, b) => Number(isEngineer(b)) - Number(isEngineer(a)));
+  const [isPending, startTransition] = useTransition();
+  const engineersFirst = users.toSorted((a, b) => b.role.localeCompare(a.role));
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="text-sm text-gray-300">{currentUser.name}</span>
-      <form
-        action={switchUser}
-        role="group"
+      <ToggleGroup
         aria-label="Demo role"
-        className="flex gap-1 rounded-lg border border-gray-600 p-1"
+        className="rounded-lg border border-gray-600 p-1"
+        spacing={1}
+        disabled={isPending}
+        value={[currentUser.id]}
+        onValueChange={([userId]) => {
+          // Pressing the selected role again would clear it, which means nothing here.
+          if (userId) startTransition(() => switchUser(userId));
+        }}
       >
         {engineersFirst.map((user) => (
-          <button
+          <ToggleGroupItem
             key={user.id}
-            name="userId"
             value={user.id}
-            aria-pressed={user.id === currentUser.id}
-            className="min-h-11 cursor-pointer rounded-md px-3.5 text-sm font-semibold text-gray-300 aria-pressed:bg-white aria-pressed:text-gray-900"
+            className="rounded-md font-semibold text-gray-300 hover:bg-gray-800 hover:text-white aria-pressed:bg-white aria-pressed:text-gray-900"
           >
-            {isEngineer(user) ? "Engineer" : "Supervisor"}
-          </button>
+            {ROLE_LABELS[user.role]}
+          </ToggleGroupItem>
         ))}
-      </form>
+      </ToggleGroup>
     </div>
   );
 }

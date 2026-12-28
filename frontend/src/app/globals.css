@@ -1,5 +1,43 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* Needed by the shadcn components in components/ui. */
+@custom-variant dark (&:is(.dark *));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+/* Design tokens. The names follow shadcn, so its components pick them up. */
+@theme {
+  --color-background: var(--color-gray-100);
+  --color-foreground: var(--color-gray-900);
+  --color-card: var(--color-white);
+  --color-card-foreground: var(--color-gray-900);
+  --color-popover: var(--color-white);
+  --color-popover-foreground: var(--color-gray-900);
+  --color-primary: var(--color-blue-700);
+  --color-primary-foreground: var(--color-white);
+  --color-secondary: var(--color-gray-200);
+  --color-secondary-foreground: var(--color-gray-900);
+  --color-muted: var(--color-gray-100);
+  --color-muted-foreground: var(--color-gray-600);
+  --color-accent: var(--color-gray-100);
+  --color-accent-foreground: var(--color-gray-900);
+  --color-destructive: var(--color-red-700);
+  --color-info: var(--color-blue-50);
+  --color-info-track: var(--color-blue-200);
+  --color-warning: var(--color-amber-100);
+  --color-warning-foreground: var(--color-amber-900);
+  --color-border: var(--color-gray-200);
+  --color-input: var(--color-gray-500);
+  --color-ring: var(--color-blue-700);
+}
 
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
 }

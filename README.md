@@ -144,6 +144,10 @@ The application runs at http://localhost:3000. It needs the backend running, and
 Pages load their data on the server, so the browser never calls the API directly. The role switch
 in the header stores the chosen demo user in a cookie, and the server sends it as `X-User-Id`.
 
+Form controls come from [shadcn/ui](https://ui.shadcn.com), which copies its components into
+`src/components/ui/`. Colours are design tokens in `src/app/globals.css`. Add a component with
+`npx shadcn@latest add <name>`.
+
 Checks:
 
 ```bash

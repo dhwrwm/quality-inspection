@@ -2,32 +2,34 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { getBatches } from "@/features/batches/get-batches";
+import { NewInspection } from "@/features/inspections/new-inspection";
 import { getUserSelection, isEngineer } from "@/features/users/current-user";
 
 export const metadata: Metadata = { title: "New inspection" };
 
 export default function NewInspectionPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <main className="mx-auto max-w-5xl px-6 py-8">
       <Suspense fallback={<p role="status">Loading…</p>}>
-        <NewInspection />
+        <InspectionEntry />
       </Suspense>
     </main>
   );
 }
 
-async function NewInspection() {
+async function InspectionEntry() {
   const { currentUser } = await getUserSelection();
   if (!isEngineer(currentUser)) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-6">
+      <div className="mx-auto max-w-3xl rounded-lg border bg-card p-6">
         <h1 className="mb-2 text-xl font-bold">Read-only access</h1>
         <p className="mb-3">Production Supervisors can&apos;t log inspections.</p>
-        <Link href="/inspections" className="text-blue-700 underline">
+        <Link href="/inspections" className="text-primary underline">
           View inspections
         </Link>
       </div>
     );
   }
-  return <h1 className="text-3xl font-bold">New inspection</h1>;
+  return <NewInspection batches={await getBatches(currentUser.id)} />;
 }

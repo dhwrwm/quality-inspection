@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 
 import { getUsers, USER_COOKIE } from "./current-user";
 
-export async function switchUser(formData: FormData) {
-  const userId = formData.get("userId");
+export async function switchUser(userId: string) {
   const user = (await getUsers()).find((candidate) => candidate.id === userId);
   if (!user) return;
 
