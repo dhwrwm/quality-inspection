@@ -2,8 +2,7 @@
 
 AI-assisted manufacturing quality inspection application.
 
-Under construction: the data model and the APIs for submitting and listing inspections and for
-the dashboard exist. The AI analysis and frontend do not yet.
+Under construction: the backend APIs exist. The frontend does not yet.
 
 ## Structure
 
@@ -52,6 +51,10 @@ The API runs at http://localhost:8000.
 
 - `GET /health`: the process is running. Does not depend on PostgreSQL.
 - `GET /health/ready`: the API can reach PostgreSQL. Returns 503 when it cannot.
+- `POST /analyses`: uploads a photo (JPEG, PNG or WebP, up to 10 MB) and returns the AI's
+  prediction. Quality Engineers only.
+- `GET /analyses/{id}/image`: serves the photo. Open to anyone with the ID, because `<img>` tags
+  cannot send the user header.
 - `POST /inspections`: records an engineer's decision on an AI analysis. Quality Engineers only.
 - `GET /inspections`: lists inspections, newest first. Both roles. Filter with `defect_type` and
   `batch_id`; page with `limit` (default 20, at most 100) and `offset`.
@@ -100,6 +103,30 @@ uv run pytest -m integration     # needs the PostgreSQL container running, recre
 uv run ruff check .
 uv run ruff format --check .
 ```
+
+## Vision AI
+
+Photos are classified by Google Gemini, model `gemini-3.5-flash-lite`. It has a free tier, accepts
+images and can be asked for an answer in a fixed structure. It has cost nothing so far.
+
+Create a key in [Google AI Studio](https://aistudio.google.com) and add it to the root `.env`:
+
+```bash
+GEMINI_API_KEY='your-key'
+```
+
+Without a key everything else still works, and photos can be classified manually. Set
+`GEMINI_MODEL` to try another model. On the free tier, Google may use the photos to improve its
+products and human reviewers may see them, so upload nothing confidential. Google's terms require
+the paid tier to offer the app to users in the EEA, the UK or Switzerland.
+
+The answer is validated against the defect taxonomy and never trusted as it is. If Google is
+overloaded (503) the call is retried once. If the AI is slow, unavailable or gives an unusable answer, the analysis is saved as failed with a reason, and the
+engineer classifies the photo manually. Automated tests never call Google.
+
+Known limitations: photos are kept in `backend/uploads/` on local disk, and an analysis stays
+pending if the server stops or the database fails during the AI call. Uploading the photo again
+creates a new analysis.
 
 ## Frontend
 

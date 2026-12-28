@@ -26,6 +26,13 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
+@pytest.fixture(autouse=True)
+def isolated_settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """No test may call the real AI provider or write to the real upload folder."""
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
+
+
 @pytest.fixture
 def app() -> FastAPI:
     """The application under test. Modules can override this fixture."""

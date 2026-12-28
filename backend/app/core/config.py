@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     # refuse to fall back are accepted.
     postgres_ssl_mode: Literal["require", "verify-ca", "verify-full"] | None = None
 
+    # Optional: without a key, analyses fail with "not_configured" and the rest works.
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1, max_length=100)
+    ai_timeout_seconds: float = Field(default=30, gt=0)
+    upload_dir: Path = ROOT_DIR / "backend" / "uploads"
+
     @property
     def database_url(self) -> URL:
         # URL.create escapes special characters, and the URL masks its password when printed.

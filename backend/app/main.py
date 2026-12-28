@@ -9,9 +9,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
+from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
 from app.core.config import Settings
 from app.db.session import create_engine, create_session_factory, get_engine
+from app.modules.analyses.gemini import GeminiProvider
+from app.modules.analyses.images import MAX_REQUEST_BYTES, ImageStore
+from app.modules.analyses.router import router as analyses_router
+from app.modules.analyses.vision import UnconfiguredProvider, VisionProvider
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.inspections.router import router as inspections_router
 
@@ -20,9 +25,22 @@ logger = logging.getLogger(__name__)
 READINESS_TIMEOUT_SECONDS = 3
 
 
+def create_vision_provider(settings: Settings) -> VisionProvider:
+    if not settings.gemini_api_key:
+        logger.warning("GEMINI_API_KEY is not set, so photos cannot be analysed")
+        return UnconfiguredProvider()
+    return GeminiProvider(
+        settings.gemini_api_key.get_secret_value(),
+        settings.gemini_model,
+        settings.ai_timeout_seconds,
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings()
+    app.state.image_store = ImageStore(settings.upload_dir)
+    app.state.vision_provider = vision_provider = create_vision_provider(settings)
     engine = create_engine(settings.database_url)
     app.state.engine = engine
     app.state.session_factory = create_session_factory(engine)
@@ -30,9 +48,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         await engine.dispose()
+        await vision_provider.close()
 
 
 app = FastAPI(title="Quality Inspection API", lifespan=lifespan)
+# Stops oversized uploads before they are written to temporary files.
+app.add_middleware(RequestBodyLimitMiddleware, max_body_size=MAX_REQUEST_BYTES)
+app.include_router(analyses_router)
 app.include_router(inspections_router)
 app.include_router(dashboard_router)
 
