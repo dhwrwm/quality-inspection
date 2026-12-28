@@ -7,8 +7,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.inspections.defects import DefectType
-from app.modules.inspections.models import AiAnalysis, AnalysisStatus, Inspection
+from app.modules.analyses.defects import DefectType
+from app.modules.analyses.models import AiAnalysis, AnalysisStatus
+from app.modules.inspections.models import Inspection
 from app.seed import BATCHES, USERS, seed
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
