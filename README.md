@@ -138,7 +138,11 @@ npm install
 npm run dev
 ```
 
-The application runs at http://localhost:3000.
+The application runs at http://localhost:3000. It needs the backend running, and expects it at
+`http://127.0.0.1:8000`. Set `API_URL` to use another address.
+
+Pages load their data on the server, so the browser never calls the API directly. The role switch
+in the header stores the chosen demo user in a cookie, and the server sends it as `X-User-Id`.
 
 Checks:
 
