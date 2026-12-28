@@ -8,12 +8,14 @@ version = "0.1.0"
 description = "Backend API for the AI-assisted manufacturing quality inspection application"
 requires-python = ">=3.12"
 dependencies = [
+    "asyncpg",
     "fastapi",
     "pydantic-settings",
+    "sqlalchemy[asyncio]>=2.0,<2.1",
     "uvicorn",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "httpx",
     "pytest",
@@ -25,7 +27,8 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra --strict-markers -m 'not integration'"
+markers = ["integration: requires a running PostgreSQL (run with: pytest -m integration)"]
 
 [tool.ruff]
 target-version = "py312"
