@@ -2,8 +2,8 @@
 
 AI-assisted manufacturing quality inspection application.
 
-Under construction: the data model and the APIs to submit and list inspections exist. The AI
-analysis, dashboard and frontend do not yet.
+Under construction: the data model and the APIs for submitting and listing inspections and for
+the dashboard exist. The AI analysis and frontend do not yet.
 
 ## Structure
 
@@ -55,6 +55,11 @@ The API runs at http://localhost:8000.
 - `POST /inspections`: records an engineer's decision on an AI analysis. Quality Engineers only.
 - `GET /inspections`: lists inspections, newest first. Both roles. Filter with `defect_type` and
   `batch_id`; page with `limit` (default 20, at most 100) and `offset`.
+- `GET /dashboard`: summarises all inspections, or one batch with `batch_id`. Both roles.
+
+Dashboard figures use the engineer's final decision. Defect Rate is rejected ÷ total inspected. AI
+Acceptance Rate is accepted ÷ inspections that had an AI prediction: failed AI calls are left out,
+because there was nothing to accept or override. A rate is `null` when there is nothing to measure.
 
 Interactive documentation is at http://localhost:8000/docs.
 

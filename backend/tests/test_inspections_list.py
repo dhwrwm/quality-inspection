@@ -1,12 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from factories import save_inspection
 from httpx import AsyncClient
 
-from app.main import app
 from app.modules.analyses.defects import DefectType
-from app.modules.analyses.models import AiAnalysis, AnalysisStatus
-from app.modules.inspections.models import Inspection
 from app.seed import USERS
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
@@ -27,30 +25,14 @@ RECORDS = [
 @pytest.fixture
 async def client(api_client: AsyncClient) -> AsyncClient:
     """The API with RECORDS saved. Each image_ref is the record's index."""
-    async with app.state.session_factory.begin() as session:
-        for index, (final, prediction, batch_id, minutes) in enumerate(RECORDS):
-            analysis = AiAnalysis(
-                image_ref=str(index),
-                uploaded_by=USERS[0]["id"],
-                provider="fake",
-                model="fake-1",
-                status=AnalysisStatus.SUCCEEDED if prediction else AnalysisStatus.FAILED,
-                predicted_defect_type=prediction,
-                error_code=None if prediction else "timeout",
-                completed_at=START,
-            )
-            session.add(analysis)
-            await session.flush()
-            session.add(
-                Inspection(
-                    ai_analysis_id=analysis.id,
-                    batch_id=batch_id,
-                    final_defect_type=final,
-                    was_overridden=final != prediction if prediction else None,
-                    inspector_id=USERS[0]["id"],
-                    inspected_at=START + timedelta(minutes=minutes),
-                )
-            )
+    for index, (final, prediction, batch_id, minutes) in enumerate(RECORDS):
+        await save_inspection(
+            final,
+            prediction,
+            batch_id,
+            image_ref=str(index),
+            inspected_at=START + timedelta(minutes=minutes),
+        )
     return api_client
 
 

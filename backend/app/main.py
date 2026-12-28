@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.core.config import Settings
 from app.db.session import create_engine, create_session_factory, get_engine
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.inspections.router import router as inspections_router
 
 logger = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Quality Inspection API", lifespan=lifespan)
 app.include_router(inspections_router)
+app.include_router(dashboard_router)
 
 
 @app.exception_handler(RequestValidationError)
