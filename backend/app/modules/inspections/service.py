@@ -1,11 +1,18 @@
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
 
 from app.modules.analyses.defects import DefectType
 from app.modules.analyses.models import AiAnalysis, AnalysisStatus
 from app.modules.batches.models import Batch
 from app.modules.inspections.models import Inspection
-from app.modules.inspections.schemas import InspectionCreate, InspectionRead
+from app.modules.inspections.schemas import (
+    InspectionCreate,
+    InspectionPage,
+    InspectionQuery,
+    InspectionRead,
+)
 from app.modules.users.models import User
 
 
@@ -56,3 +63,28 @@ async def submit_inspection(
             raise ConflictError("The analysis already has an inspection") from error
         raise
     return InspectionRead.from_records(inspection, analysis, inspector)
+
+
+async def list_inspections(session: AsyncSession, query: InspectionQuery) -> InspectionPage:
+    """Return one page of matching inspections, newest first."""
+    filters = []
+    if query.defect_type is not None:
+        filters.append(Inspection.final_defect_type == query.defect_type)
+    if query.batch_id is not None:
+        filters.append(Inspection.batch_id == query.batch_id)
+
+    total = await session.scalar(select(func.count()).select_from(Inspection).where(*filters))
+    # One query for all three records, instead of extra queries for every row.
+    rows = await session.execute(
+        select(Inspection, AiAnalysis, User)
+        .join(AiAnalysis, Inspection.ai_analysis_id == AiAnalysis.id)
+        .join(User, Inspection.inspector_id == User.id)
+        .where(*filters)
+        # The ID settles ties, so that the order is the same for every page.
+        .order_by(Inspection.inspected_at.desc(), Inspection.id.desc())
+        .limit(query.limit)
+        .offset(query.offset)
+        .options(defer(AiAnalysis.raw_response))
+    )
+    items = [InspectionRead.from_records(*row) for row in rows.tuples()]
+    return InspectionPage(items=items, total=total or 0)

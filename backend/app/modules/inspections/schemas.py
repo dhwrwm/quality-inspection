@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.modules.analyses.defects import DefectType
 from app.modules.analyses.models import AiAnalysis
@@ -11,6 +11,7 @@ from app.modules.users.models import User
 
 # PostgreSQL text cannot contain NUL characters.
 NO_NUL = r"^[^\x00]*$"
+BatchId = Annotated[str, StringConstraints(max_length=50, pattern=NO_NUL)]
 
 
 class InspectionCreate(BaseModel):
@@ -18,7 +19,7 @@ class InspectionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     ai_analysis_id: UUID
-    batch_id: Annotated[str, StringConstraints(max_length=50, pattern=NO_NUL)]
+    batch_id: BatchId
     final_defect_type: DefectType
     comments: (
         Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000, pattern=NO_NUL)]
@@ -59,3 +60,20 @@ class InspectionRead(BaseModel):
             inspector=inspector.name,
             inspected_at=inspection.inspected_at,
         )
+
+
+class InspectionQuery(BaseModel):
+    # Rejects misspelled filters, which would otherwise return unfiltered results.
+    model_config = ConfigDict(extra="forbid")
+
+    defect_type: DefectType | None = None
+    batch_id: BatchId | None = None
+    limit: int = Field(default=20, ge=1, le=100)
+    # The upper bound keeps the value within PostgreSQL's range.
+    offset: int = Field(default=0, ge=0, le=1_000_000)
+
+
+class InspectionPage(BaseModel):
+    items: list[InspectionRead]
+    # All inspections matching the filters, not only those on this page.
+    total: int

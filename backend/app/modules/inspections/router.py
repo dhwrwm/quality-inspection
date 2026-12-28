@@ -1,9 +1,16 @@
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.db.session import SessionDep
 from app.modules.inspections import service
-from app.modules.inspections.schemas import InspectionCreate, InspectionRead
-from app.modules.users.dependencies import QualityEngineer
+from app.modules.inspections.schemas import (
+    InspectionCreate,
+    InspectionPage,
+    InspectionQuery,
+    InspectionRead,
+)
+from app.modules.users.dependencies import CurrentUser, QualityEngineer
 
 router = APIRouter(prefix="/inspections", tags=["inspections"])
 
@@ -18,3 +25,11 @@ async def submit_inspection(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(error)) from error
     except service.ConflictError as error:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(error)) from error
+
+
+@router.get("")
+async def list_inspections(
+    query: Annotated[InspectionQuery, Query()], user: CurrentUser, session: SessionDep
+) -> InspectionPage:
+    """List inspections, newest first. Any known user can view them."""
+    return await service.list_inspections(session, query)

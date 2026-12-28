@@ -27,7 +27,10 @@ async def get_current_user(
     return user
 
 
-async def get_quality_engineer(user: Annotated[User, Depends(get_current_user)]) -> User:
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_quality_engineer(user: CurrentUser) -> User:
     if user.role != UserRole.QUALITY_ENGINEER:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only a Quality Engineer can do this")
     return user

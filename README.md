@@ -2,8 +2,8 @@
 
 AI-assisted manufacturing quality inspection application.
 
-Under construction: the data model and inspection submission exist. The AI analysis, inspection
-list, dashboard and frontend do not yet.
+Under construction: the data model and the APIs to submit and list inspections exist. The AI
+analysis, dashboard and frontend do not yet.
 
 ## Structure
 
@@ -53,6 +53,8 @@ The API runs at http://localhost:8000.
 - `GET /health`: the process is running. Does not depend on PostgreSQL.
 - `GET /health/ready`: the API can reach PostgreSQL. Returns 503 when it cannot.
 - `POST /inspections`: records an engineer's decision on an AI analysis. Quality Engineers only.
+- `GET /inspections`: lists inspections, newest first. Both roles. Filter with `defect_type` and
+  `batch_id`; page with `limit` (default 20, at most 100) and `offset`.
 
 Interactive documentation is at http://localhost:8000/docs.
 
