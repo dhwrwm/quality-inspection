@@ -4,6 +4,7 @@ A model missing from this file is invisible to migrations.
 """
 
 from app.db.base import Base
+from app.modules.batches.models import Batch
 from app.modules.users.models import User
 
-__all__ = ["Base", "User"]
+__all__ = ["Base", "Batch", "User"]

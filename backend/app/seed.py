@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.db.session import create_engine, create_session_factory
+from app.modules.batches.models import Batch
 from app.modules.users.models import User, UserRole
 
 # Fixed IDs are what make the seed repeatable: a second run finds the same rows.
@@ -24,11 +25,27 @@ USERS = [
     },
 ]
 
+BATCHES = [
+    {
+        "id": "BATCH-001",
+        "product_name": "Steel Bracket — Model X200",
+        "production_line": "Line 3",
+    },
+    {
+        "id": "BATCH-002",
+        "product_name": "Aluminium Housing — Model A100",
+        "production_line": "Line 1",
+    },
+]
+
 
 async def seed(session: AsyncSession) -> None:
     """Insert missing rows and leave existing ones unchanged. The caller commits."""
     await session.execute(
         insert(User).values(USERS).on_conflict_do_nothing(index_elements=[User.id])
+    )
+    await session.execute(
+        insert(Batch).values(BATCHES).on_conflict_do_nothing(index_elements=[Batch.id])
     )
 
 

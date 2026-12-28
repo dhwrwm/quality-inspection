@@ -41,7 +41,7 @@ Data persists in a Docker volume; `docker compose down` stops the database and k
 cd backend
 uv sync
 uv run alembic upgrade head    # create or update the tables
-uv run python -m app.seed       # add demo users, safe to repeat
+uv run python -m app.seed       # add demo data, safe to repeat
 uv run uvicorn app.main:app --reload
 ```
 
@@ -57,15 +57,15 @@ file. Set `POSTGRES_SSL_MODE` for a hosted database, to refuse unencrypted conne
 `uv sync` installs the exact versions in `uv.lock`, including the dev tools. Use `uv add <package>`
 to add a dependency, and commit `uv.lock` along with `pyproject.toml`.
 
-The seed script (`backend/app/seed.py`) adds one demo user per role: a Quality Engineer and a
-Production Supervisor. Run it after the migrations. It skips rows that already exist, so repeating
-it creates no duplicates and keeps your changes.
+The seed script (`backend/app/seed.py`) adds one demo user per role (a Quality Engineer and a
+Production Supervisor) and two batches, `BATCH-001` and `BATCH-002`. Run it after the migrations.
+It skips rows that already exist, so repeating it creates no duplicates and keeps your changes.
 
 After changing a model, generate a migration, review it, then apply it with `upgrade head`. New
 models must also be imported in `app/db/models.py`.
 
 ```bash
-uv run alembic revision --autogenerate --rev-id 0002 -m "describe the change"
+uv run alembic revision --autogenerate --rev-id 0003 -m "describe the change"
 ```
 
 Alembic does not detect changes to CHECK constraints, including new enum values. Write those
