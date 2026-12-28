@@ -1,4 +1,6 @@
-from sqlalchemy import func, select
+from uuid import UUID
+
+from sqlalchemy import Select, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import defer
@@ -9,6 +11,7 @@ from app.modules.batches.models import Batch
 from app.modules.inspections.models import Inspection
 from app.modules.inspections.schemas import (
     InspectionCreate,
+    InspectionDetail,
     InspectionPage,
     InspectionQuery,
     InspectionRead,
@@ -17,7 +20,7 @@ from app.modules.users.models import User
 
 
 class NotFoundError(Exception):
-    """The submission refers to a record that does not exist."""
+    """The request refers to a record that does not exist."""
 
 
 class ConflictError(Exception):
@@ -65,6 +68,24 @@ async def submit_inspection(
     return InspectionRead.from_records(inspection, analysis, inspector)
 
 
+def select_with_records() -> Select[tuple[Inspection, AiAnalysis, User]]:
+    """Load all three records in one query, instead of extra queries for every row."""
+    return (
+        select(Inspection, AiAnalysis, User)
+        .join(AiAnalysis, Inspection.ai_analysis_id == AiAnalysis.id)
+        .join(User, Inspection.inspector_id == User.id)
+        .options(defer(AiAnalysis.raw_response))
+    )
+
+
+async def get_inspection(session: AsyncSession, inspection_id: UUID) -> InspectionDetail:
+    rows = await session.execute(select_with_records().where(Inspection.id == inspection_id))
+    row = rows.tuples().one_or_none()
+    if row is None:
+        raise NotFoundError("Inspection not found")
+    return InspectionDetail.from_records(*row)
+
+
 async def list_inspections(session: AsyncSession, query: InspectionQuery) -> InspectionPage:
     """Return one page of matching inspections, newest first."""
     filters = []
@@ -74,17 +95,13 @@ async def list_inspections(session: AsyncSession, query: InspectionQuery) -> Ins
         filters.append(Inspection.batch_id == query.batch_id)
 
     total = await session.scalar(select(func.count()).select_from(Inspection).where(*filters))
-    # One query for all three records, instead of extra queries for every row.
     rows = await session.execute(
-        select(Inspection, AiAnalysis, User)
-        .join(AiAnalysis, Inspection.ai_analysis_id == AiAnalysis.id)
-        .join(User, Inspection.inspector_id == User.id)
+        select_with_records()
         .where(*filters)
         # The ID settles ties, so that the order is the same for every page.
         .order_by(Inspection.inspected_at.desc(), Inspection.id.desc())
         .limit(query.limit)
         .offset(query.offset)
-        .options(defer(AiAnalysis.raw_response))
     )
     items = [InspectionRead.from_records(*row) for row in rows.tuples()]
     return InspectionPage(items=items, total=total or 0)

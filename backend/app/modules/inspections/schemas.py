@@ -62,6 +62,16 @@ class InspectionRead(BaseModel):
         )
 
 
+class InspectionDetail(InspectionRead):
+    ai_provider: str
+    ai_model: str
+
+    @classmethod
+    def from_records(cls, inspection: Inspection, analysis: AiAnalysis, inspector: User) -> Self:
+        summary = InspectionRead.from_records(inspection, analysis, inspector)
+        return cls(**summary.model_dump(), ai_provider=analysis.provider, ai_model=analysis.model)
+
+
 class InspectionQuery(BaseModel):
     # Rejects misspelled filters, which would otherwise return unfiltered results.
     model_config = ConfigDict(extra="forbid")

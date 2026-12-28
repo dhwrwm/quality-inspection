@@ -15,12 +15,12 @@ from app.modules.users.models import User, UserRole
 USERS = [
     {
         "id": UUID("00000000-0000-4000-8000-000000000001"),
-        "name": "Demo Quality Engineer",
+        "name": "Priya Singh",
         "role": UserRole.QUALITY_ENGINEER,
     },
     {
         "id": UUID("00000000-0000-4000-8000-000000000002"),
-        "name": "Demo Production Supervisor",
+        "name": "Daniel Reyes",
         "role": UserRole.PRODUCTION_SUPERVISOR,
     },
 ]

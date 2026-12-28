@@ -23,6 +23,8 @@ def test_worked_example_from_the_assignment() -> None:
         passed=6,
         rejected=4,
         defect_rate=40.0,
+        ai_accepted=8,
+        ai_predictions=10,
         ai_acceptance_rate=80.0,
         defect_breakdown={
             DefectType.SCRATCH: 1,
@@ -45,6 +47,7 @@ def test_failed_ai_calls_count_as_inspected_but_not_for_acceptance() -> None:
 
     assert (dashboard.total_inspected, dashboard.passed, dashboard.rejected) == (5, 1, 4)
     assert dashboard.defect_rate == 80.0
+    assert (dashboard.ai_accepted, dashboard.ai_predictions) == (1, 2)
     assert dashboard.ai_acceptance_rate == 50.0
 
 

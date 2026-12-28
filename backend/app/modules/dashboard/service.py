@@ -42,6 +42,8 @@ def calculate_dashboard(counts: Iterable[DecisionCount]) -> Dashboard:
         passed=passed,
         rejected=rejected,
         defect_rate=percentage(rejected, total),
+        ai_accepted=accepted,
+        ai_predictions=accepted + overridden,
         ai_acceptance_rate=percentage(accepted, accepted + overridden),
         defect_breakdown=breakdown,
     )

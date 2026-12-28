@@ -80,7 +80,7 @@ async def test_override_is_saved_with_the_original_prediction(api_client: AsyncC
         "final_defect_type": "Paint Issue",
         "was_overridden": True,
         "comments": "Not a dent",
-        "inspector": "Demo Quality Engineer",
+        "inspector": "Priya Singh",
     }
     assert inspection.was_overridden is True
     assert inspection.final_defect_type == DefectType.PAINT_ISSUE

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 import pytest
 from factories import save_inspection
@@ -66,7 +67,7 @@ async def test_rows_show_the_decision_and_the_ai_result(client: AsyncClient) -> 
     }
     assert rows["1"]["final_defect_type"] == "Paint Issue"
     assert rows["1"]["ai_predicted_defect_type"] == "Dent"
-    assert rows["1"]["inspector"] == "Demo Quality Engineer"
+    assert rows["1"]["inspector"] == "Priya Singh"
     assert datetime.fromisoformat(rows["1"]["inspected_at"]) == START + timedelta(minutes=1)
 
 
@@ -125,3 +126,22 @@ async def test_invalid_query_is_rejected(client: AsyncClient, params: dict) -> N
     response = await client.get("/inspections", params=params, headers=ENGINEER)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("headers", [ENGINEER, SUPERVISOR])
+async def test_detail_adds_the_ai_provider_and_model(client: AsyncClient, headers: dict) -> None:
+    [summary] = (
+        await client.get("/inspections", params={"defect_type": "Paint Issue"}, headers=headers)
+    ).json()["items"]
+
+    response = await client.get(f"/inspections/{summary['id']}", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json() == summary | {"ai_provider": "fake", "ai_model": "fake-1"}
+
+
+async def test_detail_errors(client: AsyncClient) -> None:
+    path = f"/inspections/{uuid4()}"
+
+    assert (await client.get(path, headers=ENGINEER)).status_code == 404
+    assert (await client.get(path)).status_code == 401

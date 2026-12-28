@@ -51,6 +51,7 @@ The API runs at http://localhost:8000.
 
 - `GET /health`: the process is running. Does not depend on PostgreSQL.
 - `GET /health/ready`: the API can reach PostgreSQL. Returns 503 when it cannot.
+- `GET /users`: lists the demo users. `GET /batches`: lists the batches.
 - `POST /analyses`: uploads a photo (JPEG, PNG or WebP, up to 10 MB) and returns the AI's
   prediction. Quality Engineers only.
 - `GET /analyses/{id}/image`: serves the photo. Open to anyone with the ID, because `<img>` tags
@@ -58,6 +59,7 @@ The API runs at http://localhost:8000.
 - `POST /inspections`: records an engineer's decision on an AI analysis. Quality Engineers only.
 - `GET /inspections`: lists inspections, newest first. Both roles. Filter with `defect_type` and
   `batch_id`; page with `limit` (default 20, at most 100) and `offset`.
+- `GET /inspections/{id}`: one inspection, with the AI provider and model. Both roles.
 - `GET /dashboard`: summarises all inspections, or one batch with `batch_id`. Both roles.
 
 Dashboard figures use the engineer's final decision. Defect Rate is rejected ÷ total inspected. AI
@@ -71,8 +73,8 @@ database. This is deliberately not real authentication: anyone can send another 
 
 | Demo user | `X-User-Id` |
 |---|---|
-| Quality Engineer | `00000000-0000-4000-8000-000000000001` |
-| Production Supervisor | `00000000-0000-4000-8000-000000000002` |
+| Priya Singh, Quality Engineer | `00000000-0000-4000-8000-000000000001` |
+| Daniel Reyes, Production Supervisor | `00000000-0000-4000-8000-000000000002` |
 
 The backend and Docker Compose share the `POSTGRES_*` settings in the root `.env`. The backend
 requires all of them except `POSTGRES_SSL_MODE`; environment variables take precedence over the

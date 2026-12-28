@@ -30,6 +30,8 @@ async def test_both_roles_see_all_batches(client: AsyncClient, headers: dict) ->
         "passed": 2,
         "rejected": 2,
         "defect_rate": 50.0,
+        "ai_accepted": 2,
+        "ai_predictions": 3,
         "ai_acceptance_rate": 66.7,
         "defect_breakdown": {
             "Scratch": 1,

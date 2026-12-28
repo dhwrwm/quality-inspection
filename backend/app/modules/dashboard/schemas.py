@@ -18,5 +18,8 @@ class Dashboard(BaseModel):
     passed: int
     rejected: int
     defect_rate: float | None
+    # The two counts behind the acceptance rate.
+    ai_accepted: int
+    ai_predictions: int
     ai_acceptance_rate: float | None
     defect_breakdown: dict[DefectType, int]
