@@ -11,7 +11,9 @@ quality-inspection/
 ├── backend/              # FastAPI application (Python 3.12+)
 │   ├── app/
 │   │   ├── core/         # Configuration
-│   │   └── db/           # Declarative base, engine and sessions
+│   │   ├── db/           # Declarative base, engine and sessions
+│   │   └── modules/      # One folder per business capability
+│   ├── migrations/       # Alembic database migrations
 │   └── tests/
 ├── frontend/             # Next.js application (TypeScript, App Router, Tailwind CSS)
 └── docker-compose.yml    # Local PostgreSQL
@@ -65,7 +67,7 @@ After changing a model, generate a migration, review it, then apply it with `upg
 models must also be imported in `app/db/models.py`.
 
 ```bash
-uv run alembic revision --autogenerate --rev-id 0003 -m "describe the change"
+uv run alembic revision --autogenerate --rev-id 0004 -m "describe the change"
 ```
 
 Alembic does not detect changes to CHECK constraints, including new enum values. Write those

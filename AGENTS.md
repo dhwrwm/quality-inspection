@@ -68,9 +68,9 @@ server state.
 - Never overwrite the original AI prediction when a human overrides it.
 - The backend derives the inspector identity and override status.
 - Enforce role permissions on the backend.
-- Use optimistic concurrency control for concurrent inspection updates.
+- Inspections are immutable after submission. A unique constraint allows only one inspection per
+  analysis.
 - Never silently overwrite another engineer's changes.
-- Publish real-time events only after successful database commits.
 
 ## Testing
 

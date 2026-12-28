@@ -1,8 +1,13 @@
-from sqlalchemy import MetaData
+from datetime import datetime
+
+from sqlalchemy import DateTime, MetaData
 from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
+    # Every Mapped[datetime] column is timezone-aware.
+    type_annotation_map = {datetime: DateTime(timezone=True)}
+
     # Predictable constraint names, so later schema changes can refer to them.
     metadata = MetaData(
         naming_convention={
