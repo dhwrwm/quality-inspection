@@ -74,9 +74,6 @@ Create a key in [Google AI Studio](https://aistudio.google.com) and set `GEMINI_
 `.env`. Without a key, photos can still be classified manually. Set `GEMINI_MODEL` to try another
 model.
 
-**Cost:** nothing on the free tier. On the paid tier, about $0.40 per 1,000 photos, based on one
-measured call and [Google's prices](https://ai.google.dev/gemini-api/docs/pricing) in December 2026.
-
 On the free tier, Google may use the photos to improve its products and human reviewers may see
 them, so upload nothing confidential. Google's terms require the paid tier to offer the app to users
 in the EEA, the UK or Switzerland.
