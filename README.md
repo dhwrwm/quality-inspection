@@ -33,8 +33,12 @@ uv run uvicorn app.main:app --reload
 ```
 
 The API runs at http://localhost:8000, with interactive documentation at `/docs`. Both scripts are
-safe to repeat. The example inspections use computer-generated photos and made-up predictions, shown
-with the provider "demo". In a new database, `BATCH-002` matches the assignment's worked example.
+safe to repeat. The example predictions are made up and shown with the provider "demo". In a new
+database, `BATCH-002` matches the assignment's worked example.
+
+Some dummy photos, are in `backend/app/demo_photos/`. `app.demo_data` uses
+them to populate the example inspections, and you can also upload them yourself on the New inspection
+page.
 
 ### Frontend
 
@@ -54,9 +58,9 @@ Open http://localhost:3000 and switch roles in the header. If the API is not at
 The `X-User-Id` header selects a demo user, and the API looks up that user's role in the database.
 The role switch in the frontend sets it for you. To call the API directly:
 
-| Demo user | `X-User-Id` |
-|---|---|
-| Priya Singh, Quality Engineer | `00000000-0000-4000-8000-000000000001` |
+| Demo user                           | `X-User-Id`                            |
+| ----------------------------------- | -------------------------------------- |
+| Priya Singh, Quality Engineer       | `00000000-0000-4000-8000-000000000001` |
 | Daniel Reyes, Production Supervisor | `00000000-0000-4000-8000-000000000002` |
 
 A supervisor who uploads a photo or submits an inspection gets a 403 from the API.
@@ -106,12 +110,12 @@ time. No test calls Google. Without `make`, run the three commands in the `Makef
 
 [pre-commit](https://pre-commit.com) runs these before every commit, and any failure blocks it:
 
-| Check | Backend | Frontend |
-|---|---|---|
-| Unit tests | pytest | Vitest |
+| Check           | Backend   | Frontend  |
+| --------------- | --------- | --------- |
+| Unit tests      | pytest    | Vitest    |
 | Dependency scan | pip-audit | npm audit |
-| Lint | Ruff | ESLint |
-| Format check | Ruff | None |
+| Lint            | Ruff      | ESLint    |
+| Format check    | Ruff      | None      |
 
 The hooks are defined in `.pre-commit-config.yaml`. Git does not install hooks when cloning, so
 install them once, after `uv sync` and `npm install`:
