@@ -121,6 +121,18 @@ async def test_failure_is_saved_and_can_be_classified_manually(
     assert inspection.json()["was_overridden"] is None
 
 
+async def test_failure_is_logged_without_the_providers_message(
+    api_client: AsyncClient, provider: FakeProvider, caplog: pytest.LogCaptureFixture
+) -> None:
+    provider.error = VisionError(VisionErrorCode.PROVIDER_ERROR, "Unavailable")
+    provider.error.__cause__ = ConnectionError("secret detail")
+
+    analysis_id = (await upload(api_client)).json()["id"]
+
+    assert f"Analysis {analysis_id} failed: provider_error (ConnectionError)" in caplog.text
+    assert "secret detail" not in caplog.text
+
+
 async def test_without_an_api_key_the_analysis_fails_clearly(api_client: AsyncClient) -> None:
     response = await upload(api_client)
 

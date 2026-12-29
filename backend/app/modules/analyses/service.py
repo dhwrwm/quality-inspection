@@ -47,9 +47,11 @@ async def analyse_image(
     try:
         prediction = await provider.classify(content, image_type.media_type)
     except Exception as error:  # Whatever fails, the analysis must not stay pending.
-        logger.warning("Analysis %s failed", analysis.id, exc_info=True)
+        # Only the type: the message and traceback can repeat the provider's raw answer.
+        cause = type(error.__cause__ or error).__name__
         if not isinstance(error, VisionError):
             error = VisionError(VisionErrorCode.PROVIDER_ERROR, "The AI call failed")
+        logger.warning("Analysis %s failed: %s (%s)", analysis.id, error.code, cause)
         analysis.status = AnalysisStatus.FAILED
         analysis.error_code = error.code
         analysis.error_message = error.message

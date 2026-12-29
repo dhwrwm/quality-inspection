@@ -14,6 +14,7 @@ type AnalysisResponse = {
   id: string;
   predicted_defect_type: DefectType | null;
   confidence: number | null;
+  error_message: string | null;
 };
 
 export async function analysePhoto(formData: FormData): Promise<ActionResult<Analysis>> {
@@ -29,6 +30,7 @@ export async function analysePhoto(formData: FormData): Promise<ActionResult<Ana
     return {
       id: analysis.id,
       prediction: defectType ? { defectType, confidence } : null,
+      failureReason: analysis.error_message,
     };
   });
 }

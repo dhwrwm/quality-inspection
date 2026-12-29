@@ -55,6 +55,7 @@ export function DecisionForm({ analysis, batchId, onSaved, onChooseAnother }: Pr
       {!predicted && (
         <div role="alert" className="rounded-md bg-warning p-4 text-warning-foreground">
           <strong>AI analysis failed.</strong>
+          {analysis.failureReason && <p className="text-sm">{analysis.failureReason}.</p>}
           <p className="text-sm">
             Classify the unit yourself. This inspection won&apos;t count towards AI acceptance rate.
           </p>

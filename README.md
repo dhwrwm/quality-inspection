@@ -36,9 +36,8 @@ The API runs at http://localhost:8000, with interactive documentation at `/docs`
 safe to repeat. The example predictions are made up and shown with the provider "demo". In a new
 database, `BATCH-002` matches the assignment's worked example.
 
-Some dummy photos, are in `backend/app/demo_photos/`. `app.demo_data` uses
-them to populate the example inspections, and you can also upload them yourself on the New inspection
-page.
+Some dummy photos are in `backend/app/demo_photos/`. `app.demo_data` uses them to populate the
+example inspections, and you can also upload them yourself on the New inspection page.
 
 ### Frontend
 
@@ -173,6 +172,8 @@ migrations by hand.
 - **Nothing is cleaned up.** Photos that are never submitted stay, and an analysis can stay pending
   if the server stops during the AI call.
 - **The same unit can be inspected twice**, because units have no serial number.
+- **Any engineer can submit another engineer's analysis**, which allows a handover. The inspection
+  records who made the decision.
 - **Batches are read-only** and come from the seed script.
 - **The AI's accuracy has not been measured.** Its confidence is its own estimate, not a calibrated
   probability.

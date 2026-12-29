@@ -14,8 +14,15 @@ export type Prediction = { defectType: DefectType; confidence: number | null };
 export const confidenceLabel = (confidence: number | null) =>
   confidence === null ? null : `${Math.round(confidence * 100)}%`;
 
-/** `prediction` is null when the AI failed, and the engineer classifies the photo manually. */
-export type Analysis = { id: string; prediction: Prediction | null };
+/**
+ * `prediction` is null when the AI failed, and the engineer classifies the photo manually.
+ * `failureReason` then holds the API's explanation.
+ */
+export type Analysis = {
+  id: string;
+  prediction: Prediction | null;
+  failureReason: string | null;
+};
 
 export type Decision = {
   analysisId: string;

@@ -35,7 +35,11 @@ function upload(photo: File) {
 
 /** Upload a photo and go to the decision, which comes straight away when the AI failed. */
 async function reachDecision(prediction: Prediction | null) {
-  vi.mocked(analysePhoto).mockResolvedValue({ ok: true, data: { id: "analysis-1", prediction } });
+  const failureReason = prediction ? null : "The AI took too long to answer";
+  vi.mocked(analysePhoto).mockResolvedValue({
+    ok: true,
+    data: { id: "analysis-1", prediction, failureReason },
+  });
   upload(new File(["photo"], "unit.png", { type: "image/png" }));
   if (prediction) {
     fireEvent.click(await screen.findByRole("button", { name: "Review and decide" }));
@@ -79,6 +83,7 @@ test("requires a manual classification when the AI failed", async () => {
   render(<NewInspection batches={BATCHES} />);
   await reachDecision(null);
   screen.getByText("AI analysis failed.");
+  screen.getByText("The AI took too long to answer.");
   expect(button("Choose a classification").disabled).toBe(true);
 
   choose(/Scratch/);

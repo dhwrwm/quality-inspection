@@ -72,17 +72,20 @@ test("gives no explanation when the outcome is unknown", async () => {
 });
 
 test.each([
-  ["a prediction", "Dent", 0.83, { defectType: "Dent", confidence: 0.83 }],
-  ["a prediction without confidence", "Dent", null, { defectType: "Dent", confidence: null }],
-  ["a failed analysis", null, null, null],
-])("reads %s", async (_name, predicted_defect_type, confidence, prediction) => {
+  ["a prediction", "Dent", 0.83, null, { defectType: "Dent", confidence: 0.83 }],
+  ["a prediction without confidence", "Dent", null, null, { defectType: "Dent", confidence: null }],
+  ["a failed analysis", null, null, "The AI took too long to answer", null],
+])("reads %s", async (_name, predicted_defect_type, confidence, error_message, prediction) => {
   fetchMock.mockResolvedValue(
-    Response.json({ id: "analysis-1", predicted_defect_type, confidence }, { status: 201 }),
+    Response.json(
+      { id: "analysis-1", predicted_defect_type, confidence, error_message },
+      { status: 201 },
+    ),
   );
 
   expect(await analysePhoto(photoForm())).toEqual({
     ok: true,
-    data: { id: "analysis-1", prediction },
+    data: { id: "analysis-1", prediction, failureReason: error_message },
   });
 });
 
