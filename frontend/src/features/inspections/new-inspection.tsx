@@ -133,7 +133,7 @@ function PendingPrediction() {
       />
       <strong className="text-xl">Prediction pending</strong>
       <span className="text-muted-foreground">
-        Waiting for the AI response. This can take up to a minute.
+        Waiting for the AI response. This can take up to 30 seconds.
       </span>
     </div>
   );

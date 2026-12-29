@@ -198,7 +198,8 @@ recreate each time. Without `make`, run the three commands in the `Makefile`.
 |---|---|---|
 | Unit tests | pytest | Vitest |
 | Dependency scan | pip-audit | npm audit |
-| Lint and format | Ruff | ESLint |
+| Lint | Ruff | ESLint |
+| Format check | Ruff | None |
 
 The hooks are defined in `.pre-commit-config.yaml`. Git does not install hooks when cloning, so
 install them once, after `uv sync` and `npm install`:
