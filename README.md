@@ -33,8 +33,8 @@ uv run uvicorn app.main:app --reload
 ```
 
 The API runs at http://localhost:8000, with interactive documentation at `/docs`. Both scripts are
-safe to repeat. The example predictions are made up and shown with the provider "demo". In a new
-database, `BATCH-002` matches the assignment's worked example.
+safe to repeat. The example inspections use computer-generated photos and made-up predictions, shown
+with the provider "demo". In a new database, `BATCH-002` matches the assignment's worked example.
 
 ### Frontend
 
