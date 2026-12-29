@@ -28,7 +28,6 @@ class ConflictError(Exception):
 
 
 def derive_was_overridden(predicted: DefectType | None, final: DefectType) -> bool | None:
-    """None means there was no prediction to accept or override."""
     if predicted is None:
         return None
     return final != predicted

@@ -52,7 +52,6 @@ async def seed(session: AsyncSession) -> None:
 async def main() -> None:
     engine = create_engine(Settings().database_url)
     try:
-        # begin() commits on success and rolls back on error.
         async with create_session_factory(engine).begin() as session:
             await seed(session)
     finally:

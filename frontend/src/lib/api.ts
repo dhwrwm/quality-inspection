@@ -15,7 +15,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Call the FastAPI backend, acting as the given demo user. */
 async function request<T>(path: string, userId?: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (userId) headers.set("X-User-Id", userId);

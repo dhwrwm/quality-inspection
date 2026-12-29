@@ -5,7 +5,6 @@ from app.modules.inspections.schemas import BatchId
 
 
 class DashboardQuery(BaseModel):
-    # Rejects misspelled filters, which would otherwise return figures for all batches.
     model_config = ConfigDict(extra="forbid")
 
     batch_id: BatchId | None = None
@@ -18,7 +17,6 @@ class Dashboard(BaseModel):
     passed: int
     rejected: int
     defect_rate: float | None
-    # The two counts behind the acceptance rate.
     ai_accepted: int
     ai_predictions: int
     ai_acceptance_rate: float | None

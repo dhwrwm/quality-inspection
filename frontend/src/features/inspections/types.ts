@@ -27,7 +27,6 @@ export type Decision = {
 /** `message` is the API's explanation. It is missing when the outcome is unknown. */
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; message?: string };
 
-/** An inspection as the API returns it. */
 export type Inspection = {
   id: string;
   ai_analysis_id: string;
@@ -35,7 +34,6 @@ export type Inspection = {
   ai_predicted_defect_type: DefectType | null;
   ai_confidence: number | null;
   final_defect_type: DefectType;
-  /** Null when the AI failed, so there was nothing to accept or override. */
   was_overridden: boolean | null;
   comments: string | null;
   inspector: string;

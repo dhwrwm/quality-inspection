@@ -16,7 +16,6 @@ type Upload = { photoUrl: string; batch: Batch; analysis: Analysis | null };
 
 type Saved = { inspectionId: string | null; defectType: DefectType };
 
-/** Upload a photo, see the AI's prediction, then accept or override it. */
 export function NewInspection({ batches }: { batches: Batch[] }) {
   // Kept here so that it survives "Log another inspection": engineers work through one batch.
   const [batchId, setBatchId] = useState<string | null>(batches[0]?.id ?? null);

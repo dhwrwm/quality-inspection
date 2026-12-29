@@ -15,7 +15,6 @@ export function parseListQuery({ defect_type, page }: SearchParams): ListQuery {
   };
 }
 
-/** The address of a page of the list. */
 export function listHref({ defectType, page }: ListQuery): string {
   const params = new URLSearchParams();
   if (defectType) params.set("defect_type", defectType);

@@ -37,7 +37,6 @@ class Example(NamedTuple):
     comments: str | None = None
 
 
-# Newest first.
 EXAMPLES = [
     Example("BATCH-001", MISSING_COMPONENT, 0.94, MISSING_COMPONENT, "Front right bolt is absent."),
     Example("BATCH-001", NO_DEFECT, 0.97, NO_DEFECT),
@@ -74,7 +73,6 @@ async def add_demo_data(session: AsyncSession, upload_dir: Path) -> None:
         image_ref = f"demo-{photo}"
         shutil.copyfile(PHOTOS / photo, images.path(image_ref))
 
-        # Fixed IDs, so that a second run finds the same rows.
         analysis_id = uuid5(NAMESPACE_URL, f"demo-photo-analysis-{number}")
         inspected_at = now - timedelta(hours=3 * number + 1)
         failed = example.predicted is None
@@ -116,7 +114,6 @@ async def main() -> None:
     settings = Settings()
     engine = create_engine(settings.database_url)
     try:
-        # begin() commits on success and rolls back on error.
         async with create_session_factory(engine).begin() as session:
             await add_demo_data(session, settings.upload_dir)
     finally:

@@ -25,7 +25,6 @@ type Props<Value extends string> = {
   className?: string;
 };
 
-/** A filter that is kept in the page's address. */
 export function FilterSelect<Value extends string>(props: Props<Value>) {
   const { label, allLabel, options, value, hrefFor, className } = props;
   // Next.js keeps earlier pages in the document, hidden, so a fixed ID could appear twice.

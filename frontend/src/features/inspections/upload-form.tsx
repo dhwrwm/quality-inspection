@@ -60,7 +60,6 @@ export function UploadForm({
     onStart(photo, batch);
     const formData = new FormData();
     formData.set("image", photo);
-    // The action itself is rejected when the connection drops.
     const result = await analysePhoto(formData).catch(() => null);
     if (result?.ok) {
       if (photoInput.current) photoInput.current.value = "";
